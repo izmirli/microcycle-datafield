@@ -1,0 +1,43 @@
+# ==========================================
+# Connect IQ / Garmin Build & Output
+# ==========================================
+build/
+bin/
+*.prg
+*.iq
+*.prg.debug.xml
+
+# Developer Keys (Keep private!)
+*.der
+*.pem
+developer_key*
+
+# Monkey C / VS Code / Eclipse IDE
+.settings/
+.project
+.classpath
+.vscode/
+
+# ==========================================
+# Project-Specific Sub-folders
+# ==========================================
+archive/
+examples/
+misc/
+
+# ==========================================
+# Windows System Files
+# ==========================================
+Thumbs.db
+Thumbs.db:encryptable
+ehthumbs.db
+ehthumbs_vista.db
+*.stackdump
+[Dd]esktop.ini
+$RECYCLE.BIN/
+*.cab
+*.msi
+*.msix
+*.msm
+*.msp
+*.lnk

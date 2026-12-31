@@ -1,0 +1,79 @@
+<settings>
+    <!-- 1. Course & Race -->
+    <setting propertyKey="@Properties.TotalDistanceKm" title="@Strings.SettingTotalDistanceKm">
+        <settingConfig type="numeric" min="0.5" max="1000.0" />
+    </setting>
+    <setting propertyKey="@Properties.LapDistanceMeters" title="@Strings.SettingLapDistanceMeters">
+        <settingConfig type="numeric" min="50.0" max="50000.0" />
+    </setting>
+    <setting propertyKey="@Properties.StartOffsetMeters" title="@Strings.SettingStartOffsetMeters">
+        <settingConfig type="numeric" min="0.0" max="10000.0" />
+    </setting>
+    <setting propertyKey="@Properties.GateToTableDistanceMeters" title="@Strings.SettingGateToTableDistanceMeters">
+        <settingConfig type="numeric" min="0.0" max="5000.0" />
+    </setting>
+
+    <!-- 2. Cycles & Transitions -->
+    <setting propertyKey="@Properties.LapsPerMicroCycle" title="@Strings.SettingLapsPerMicroCycle">
+        <settingConfig type="numeric" min="1" max="50" />
+    </setting>
+    <setting propertyKey="@Properties.MicroCyclesPerMacro" title="@Strings.SettingMicroCyclesPerMacro">
+        <settingConfig type="numeric" min="1" max="10" />
+    </setting>
+    <setting propertyKey="@Properties.TransitionASec" title="@Strings.SettingTransitionASec">
+        <settingConfig type="numeric" min="1" max="3600" />
+    </setting>
+    <setting propertyKey="@Properties.TransitionBSec" title="@Strings.SettingTransitionBSec">
+        <settingConfig type="numeric" min="1" max="3600" />
+    </setting>
+    <setting propertyKey="@Properties.TransitionAMsg" title="@Strings.SettingTransitionAMsg">
+        <settingConfig type="alphaNumeric" maxLength="24" />
+    </setting>
+    <setting propertyKey="@Properties.TransitionBMsg" title="@Strings.SettingTransitionBMsg">
+        <settingConfig type="alphaNumeric" maxLength="24" />
+    </setting>
+    <setting propertyKey="@Properties.FinalHeavyTransitionMode" title="@Strings.SettingFinalHeavyTransitionMode">
+        <settingConfig type="list">
+            <listEntry value="0">@Strings.FinalModeNormalB</listEntry>
+            <listEntry value="1">@Strings.FinalModeDowngradeA</listEntry>
+            <listEntry value="2">@Strings.FinalModeSkip</listEntry>
+        </settingConfig>
+    </setting>
+
+    <!-- 3. Pacing & Guardrails -->
+    <setting propertyKey="@Properties.EnableTimeDelta" title="@Strings.SettingEnableTimeDelta">
+        <settingConfig type="boolean" />
+    </setting>
+    <setting propertyKey="@Properties.TargetFinishTime" title="@Strings.SettingTargetFinishTime" prompt="@Strings.PromptTargetFinishTime">
+        <settingConfig type="alphaNumeric" maxLength="6" />
+    </setting>
+    <setting propertyKey="@Properties.MaxEffortPaceSecPerKm" title="@Strings.SettingMaxEffortPaceSecPerKm">
+        <settingConfig type="numeric" min="0" max="1200" />
+    </setting>
+
+    <!-- 4. Fail-Safe & Alert Tuning -->
+    <setting propertyKey="@Properties.PreTransitionAlertDistance" title="@Strings.SettingPreTransitionAlertDistance">
+        <settingConfig type="numeric" min="0" max="1000" />
+    </setting>
+    <setting propertyKey="@Properties.PostLapAlertDelayMs" title="@Strings.SettingPostLapAlertDelayMs">
+        <settingConfig type="numeric" min="1000" max="2000" />
+    </setting>
+    <setting propertyKey="@Properties.MissedLapThresholdMeters" title="@Strings.SettingMissedLapThresholdMeters">
+        <settingConfig type="numeric" min="0" max="5000" />
+    </setting>
+    <setting propertyKey="@Properties.AlertTimeoutSec" title="@Strings.SettingAlertTimeoutSec">
+        <settingConfig type="numeric" min="5" max="25" />
+    </setting>
+    <setting propertyKey="@Properties.AutoCorrectThresholdPct" title="@Strings.SettingAutoCorrectThresholdPct">
+        <settingConfig type="numeric" min="110" max="250" />
+    </setting>
+    <setting propertyKey="@Properties.MinReasonablePaceSecPerKm" title="@Strings.SettingMinReasonablePaceSecPerKm">
+        <settingConfig type="numeric" min="60" max="900" />
+    </setting>
+    <setting propertyKey="@Properties.MinLapDebouncePct" title="@Strings.SettingMinLapDebouncePct">
+        <settingConfig type="numeric" min="0" max="90" />
+    </setting>
+    <setting propertyKey="@Properties.MinLapDebounceSec" title="@Strings.SettingMinLapDebounceSec">
+        <settingConfig type="numeric" min="0" max="600" />
+    </setting>
+</settings>

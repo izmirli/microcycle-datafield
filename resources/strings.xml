@@ -1,0 +1,54 @@
+<strings>
+    <string id="AppName">Microcycle</string>
+
+    <!-- Section 1: Course & Race -->
+    <string id="SettingTotalDistanceKm">[Course] Total Distance (km)</string>
+    <string id="SettingLapDistanceMeters">[Course] Lap Distance (m)</string>
+    <string id="SettingStartOffsetMeters">[Course] Start Offset (m)</string>
+    <string id="SettingGateToTableDistanceMeters">[Course] Gate to Aid Table (m)</string>
+
+    <!-- Section 2: Cycles & Transitions -->
+    <string id="SettingLapsPerMicroCycle">[Cycles] Laps per Micro-Cycle</string>
+    <string id="SettingMicroCyclesPerMacro">[Cycles] Micro-Cycles per Macro</string>
+    <string id="SettingTransitionASec">[Cycles] Transition A (sec)</string>
+    <string id="SettingTransitionBSec">[Cycles] Transition B (sec)</string>
+    <string id="SettingTransitionAMsg">[Cycles] Transition A Message</string>
+    <string id="SettingTransitionBMsg">[Cycles] Transition B Message</string>
+    <string id="SettingFinalHeavyTransitionMode">[Cycles] Final Heavy Transition</string>
+    <string id="FinalModeNormalB">Normal B</string>
+    <string id="FinalModeDowngradeA">Downgrade B to A</string>
+    <string id="FinalModeSkip">Skip Completely</string>
+
+    <!-- Section 3: Pacing & Guardrails -->
+    <string id="SettingEnableTimeDelta">[Pacing] Enable Time Delta</string>
+    <string id="SettingTargetFinishTime">[Pacing] Target Finish Time (HH:MM)</string>
+    <string id="PromptTargetFinishTime">Format HH:MM, e.g. 11:15</string>
+    <string id="SettingMaxEffortPaceSecPerKm">[Pacing] Max Effort Pace (sec/km, 0=off)</string>
+
+    <!-- Section 4: Fail-Safe & Alert Tuning -->
+    <string id="SettingPreTransitionAlertDistance">[Alerts] Pre-Transition Alert (m, 0=off)</string>
+    <string id="SettingPostLapAlertDelayMs">[Alerts] Post-LAP Delay (ms, 1000-2000)</string>
+    <string id="SettingMissedLapThresholdMeters">[Alerts] Missed Lap Watchdog (+m)</string>
+    <string id="SettingAlertTimeoutSec">[Alerts] Banner Timeout (sec, 5-25)</string>
+    <string id="SettingAutoCorrectThresholdPct">[Alerts] Auto-Correct Ratio (%)</string>
+    <string id="SettingMinReasonablePaceSecPerKm">[Alerts] Min Reasonable Pace (sec/km)</string>
+    <string id="SettingMinLapDebouncePct">[Alerts] Min Lap Debounce (%)</string>
+    <string id="SettingMinLapDebounceSec">[Alerts] Min Lap Debounce (sec)</string>
+
+    <!-- On-Device Menu2 -->
+    <string id="MenuTitle">Microcycle Tools</string>
+    <string id="MenuAddLap">+1 Lap</string>
+    <string id="MenuSubLap">-1 Lap</string>
+    <string id="MenuCancelTrans">Cancel Active Transition</string>
+
+    <!-- FIT Contributions -->
+    <string id="FitDistChartTitle">Course Distance</string>
+    <string id="FitDistLabel">Course Dist</string>
+    <string id="FitDistUnit">km</string>
+    <string id="FitLapChartTitle">Course Lap</string>
+    <string id="FitLapLabel">Course Lap</string>
+    <string id="FitLapUnit">lap</string>
+    <string id="FitStateChartTitle">Transition State</string>
+    <string id="FitStateLabel">Trans State</string>
+    <string id="FitStateUnit">state</string>
+</strings>

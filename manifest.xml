@@ -1,0 +1,21 @@
+<?xml version="1.0"?>
+<iq:manifest version="3" xmlns:iq="http://www.garmin.com/xml/connectiq">
+    <iq:application id="a7f3c9d1e4b2481690f5c8a2d3e71b40"
+                    type="datafield"
+                    name="@Strings.AppName"
+                    entry="MicrocycleApp"
+                    launcherIcon="@Drawables.LauncherIcon"
+                    minApiLevel="4.2.0">
+        <iq:products>
+            <iq:product id="epix2pro47mm"/>
+        </iq:products>
+        <iq:permissions>
+            <iq:uses-permission id="UserProfile"/>
+            <iq:uses-permission id="FitContributor"/>
+        </iq:permissions>
+        <iq:languages>
+            <iq:language>eng</iq:language>
+        </iq:languages>
+        <iq:barrels/>
+    </iq:application>
+</iq:manifest>
