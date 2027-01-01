@@ -15,6 +15,8 @@ class RingRenderer {
     public static const C_SEG_GREEN = 0x00AA00;
     public static const C_GRAY_TRACK = 0x555555;
     public static const C_ORANGE = 0xFF5500;
+    public static const C_PILL_ORANGE = 0xCC3D00;
+    public static const C_PACE_AMBER = 0xFFAA00;
     public static const C_CYAN = 0x00FFFF;
     public static const C_LILAC = 0xCC99FF;
     public static const C_LABEL_GRAY = 0xAAAAAA;
@@ -658,7 +660,7 @@ class RingRenderer {
 
         // 5. Middle row: PACE | DIST (with optional speed-creep orange tint)
         var paceStr = RollingPaceBuffer.formatPace(engine.paceBuffer.getSmoothedPaceSecPerKm());
-        var paceColor = engine.isSpeedCreepActive() ? C_ORANGE : C_WHITE;
+        var paceColor = engine.isSpeedCreepActive() ? C_PACE_AMBER : C_WHITE;
         var distStr = engine.getCalculatedDistanceKm().format("%.2f");
         drawMiddleMetrics(dc, paceStr, paceColor, distStr);
 
@@ -768,8 +770,8 @@ class RingRenderer {
         dc.fillPolygon(hexPoints);
         drawMixedDigitText(dc, cx, hexCenterY, topText, hexRegFont, hexBoldFont, C_WHITE);
 
-        // Bottom oval pill (#FF5500) + larger white bold lap digits
-        dc.setColor(C_ORANGE, C_BLACK);
+        // Bottom oval pill (darker orange for higher contrast with white digits)
+        dc.setColor(C_PILL_ORANGE, C_BLACK);
         dc.fillRoundedRectangle(pillLeft, pillTop, pillWidth, pillHeight, pillCornerR);
         dc.setColor(C_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
