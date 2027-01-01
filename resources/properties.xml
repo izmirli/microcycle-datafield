@@ -1,22 +1,22 @@
 <properties>
     <!-- 1. Course & Race -->
-    <property id="TotalDistanceKm" type="float">16.2</property>
-    <property id="LapDistanceMeters" type="float">1080.0</property>
+    <property id="TotalDistanceKm" type="float">50.46</property>
+    <property id="LapDistanceMeters" type="float">1740.0</property>
     <property id="StartOffsetMeters" type="float">0.0</property>
-    <property id="GateToTableDistanceMeters" type="float">140.0</property>
+    <property id="GateToTableDistanceMeters" type="float">0.0</property>
 
     <!-- 2. Cycles & Transitions -->
-    <property id="LapsPerMicroCycle" type="number">5</property>
+    <property id="LapsPerMicroCycle" type="number">3</property>
     <property id="MicroCyclesPerMacro" type="number">2</property>
     <property id="TransitionASec" type="number">90</property>
     <property id="TransitionBSec" type="number">210</property>
     <property id="TransitionAMsg" type="string">Liquid Food</property>
     <property id="TransitionBMsg" type="string">Solid Food</property>
-    <property id="FinalHeavyTransitionMode" type="number">0</property>
+    <property id="FinalHeavyTransitionMode" type="number">1</property>
 
     <!-- 3. Pacing & Guardrails -->
     <property id="EnableTimeDelta" type="boolean">true</property>
-    <property id="TargetFinishTime" type="string">1:40</property>
+    <property id="TargetFinishTime" type="string">5:28</property>
     <property id="MaxEffortPaceSecPerKm" type="number">365</property>
 
     <!-- 4. Fail-Safe & Alert Tuning -->

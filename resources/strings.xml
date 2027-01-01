@@ -51,4 +51,8 @@
     <string id="FitStateChartTitle">Transition State</string>
     <string id="FitStateLabel">Trans State</string>
     <string id="FitStateUnit">state</string>
+    <string id="FitTotalTransLabel">Total Transition Time</string>
+    <string id="FitTotalTransUnit">s</string>
+    <string id="FitTransCountLabel">Transitions</string>
+    <string id="FitTransCountUnit">cnt</string>
 </strings>

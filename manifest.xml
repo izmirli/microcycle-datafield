@@ -5,7 +5,8 @@
                     name="@Strings.AppName"
                     entry="MicrocycleApp"
                     launcherIcon="@Drawables.LauncherIcon"
-                    minApiLevel="4.2.0">
+                    minApiLevel="4.2.0"
+                    version="0.2.0">
         <iq:products>
             <iq:product id="epix2pro47mm"/>
         </iq:products>

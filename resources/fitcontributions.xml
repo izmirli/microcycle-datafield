@@ -23,4 +23,18 @@
               dataLabel="@Strings.FitStateLabel"
               unitLabel="@Strings.FitStateUnit"
               fillColor="#00FFFF" />
+    <fitField id="3"
+              displayInChart="false"
+              displayInActivitySummary="true"
+              sortOrder="3"
+              precision="0"
+              dataLabel="@Strings.FitTotalTransLabel"
+              unitLabel="@Strings.FitTotalTransUnit" />
+    <fitField id="4"
+              displayInChart="false"
+              displayInActivitySummary="true"
+              sortOrder="4"
+              precision="0"
+              dataLabel="@Strings.FitTransCountLabel"
+              unitLabel="@Strings.FitTransCountUnit" />
 </fitContributions>
