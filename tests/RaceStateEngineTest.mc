@@ -527,3 +527,73 @@ function testFormattingHelpers(logger as Test.Logger) as Boolean {
     Test.assertEqual("1,325", RaceStateEngine.formatNumberWithCommas(1325));
     return true;
 }
+
+//! 14. Session-level transition summary counters (total_trans_sec, trans_count) & persistence.
+(:test)
+function testSessionTransitionSummaryCounters(logger as Test.Logger) as Boolean {
+    var cfg = Config.fromDict({
+        "TotalDistanceKm" => 50.46f,
+        "LapDistanceMeters" => 1740.0f,
+        "StartOffsetMeters" => 0.0f,
+        "GateToTableDistanceMeters" => 0.0f,
+        "LapsPerMicroCycle" => 3,
+        "MicroCyclesPerMacro" => 2,
+        "TransitionASec" => 90,
+        "TransitionBSec" => 210,
+        "FinalHeavyTransitionMode" => 1,
+        "TargetFinishTime" => "5:40"
+    });
+    Test.assertEqual(29, cfg.totalLaps);
+
+    var eng = new RaceStateEngine(cfg);
+    Test.assertEqual(0, eng.transCount);
+    Test.assertEqual(0, eng.getTotalTransSec());
+
+    // Enter Transition A at Lap 3 (90s)
+    eng.completedLaps = 2;
+    eng.lapStartDist = 3480.0f;
+    eng.lapStartTimerSec = 1200.0f;
+    eng.activityStarted = true;
+    eng.computeTick(5220.0f, 1800000, 1800000, 2.8f, Activity.TIMER_STATE_ON, 1000);
+    eng.onTimerLap();
+    Test.assertEqual(RaceStateEngine.STATE_TRANSITION_A, eng.state);
+    Test.assertEqual(1, eng.transCount);
+
+    // Mid-transition (45s elapsed)
+    eng.computeTick(5280.0f, 1845000, 1845000, 1.3f, Activity.TIMER_STATE_ON, 1000);
+    Test.assertEqual(45, eng.getTotalTransSec());
+
+    // Complete Transition A (90s)
+    eng.computeTick(5340.0f, 1890000, 1890000, 1.3f, Activity.TIMER_STATE_ON, 1000);
+    Test.assertEqual(RaceStateEngine.STATE_RUNNING, eng.state);
+    Test.assertEqual(90, eng.getTotalTransSec());
+    Test.assertEqual(1, eng.transCount);
+
+    // Enter Transition B at Lap 6 (210s) and verify storage round-trip
+    eng.completedLaps = 5;
+    eng.lapStartDist = 8700.0f;
+    eng.lapStartTimerSec = 3100.0f;
+    eng.computeTick(10440.0f, 3700000, 3700000, 2.8f, Activity.TIMER_STATE_ON, 1000);
+    eng.onTimerLap();
+    Test.assertEqual(RaceStateEngine.STATE_TRANSITION_B, eng.state);
+    Test.assertEqual(2, eng.transCount);
+
+    var saved = eng.toStorageDict();
+    var restored = new RaceStateEngine(cfg);
+    Test.assertEqual(true, restored.restoreFromStorageDict(saved, 1000));
+    Test.assertEqual(2, restored.transCount);
+    restored.computeTick(10600.0f, 3910000, 3910000, 1.3f, Activity.TIMER_STATE_ON, 1000);
+    Test.assertEqual(300, restored.getTotalTransSec()); // 90s A + 210s B = 300s
+
+    // Early cancel accumulates only elapsed transition time
+    restored.completedLaps = 8;
+    restored.lapStartDist = 13920.0f;
+    restored.lapStartTimerSec = 5100.0f;
+    restored.computeTick(15660.0f, 5700000, 5700000, 2.8f, Activity.TIMER_STATE_ON, 1000);
+    restored.onTimerLap(); // Transition A (3rd)
+    restored.computeTick(15700.0f, 5730000, 5730000, 1.3f, Activity.TIMER_STATE_ON, 1000); // 30s elapsed
+    restored.manualCancelTransition();
+    Test.assertEqual(3, restored.transCount);
+    Test.assertEqual(330, restored.getTotalTransSec()); // 300 + 30
+    return true;
+}

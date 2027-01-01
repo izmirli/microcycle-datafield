@@ -15,7 +15,7 @@ class RingRenderer {
     public static const C_ORANGE = 0xFF5500;
     public static const C_CYAN = 0x00FFFF;
     public static const C_LILAC = 0xCC99FF;
-    public static const C_LABEL_GRAY = 0xAAAAAA;
+    public static const C_LABEL_GRAY = 0xCCCCCC;
     public static const C_HR_Z1 = 0xAAAAAA;
     public static const C_HR_Z2 = 0x00AAFF;
     public static const C_HR_Z3 = 0x00FF00;
@@ -79,7 +79,14 @@ class RingRenderer {
     private var dividerBotY as Number;
     private var bottomRowY as Number;
     private var metricFont as Graphics.FontType;
-    private var transLetterFont as Graphics.FontDefinition or Graphics.VectorFont;
+    private var headerFont as Graphics.FontType;
+    private var statusRegFont as Graphics.FontType;
+    private var statusBoldFont as Graphics.FontType;
+    private var hexRegFont as Graphics.FontType;
+    private var hexBoldFont as Graphics.FontType;
+    private var pillFont as Graphics.FontType;
+    private var bottomFont as Graphics.FontType;
+    private var transLetterFont as Graphics.FontType;
     private var transCountdownFont as Graphics.FontType;
     private var transDistFont as Graphics.FontType;
 
@@ -132,6 +139,13 @@ class RingRenderer {
         dividerBotY = 252;
         bottomRowY = 296;
         metricFont = Graphics.FONT_NUMBER_MEDIUM;
+        headerFont = Graphics.FONT_TINY;
+        statusRegFont = Graphics.FONT_LARGE;
+        statusBoldFont = Graphics.FONT_LARGE;
+        hexRegFont = Graphics.FONT_LARGE;
+        hexBoldFont = Graphics.FONT_LARGE;
+        pillFont = Graphics.FONT_LARGE;
+        bottomFont = Graphics.FONT_LARGE;
         transLetterFont = Graphics.FONT_LARGE;
         transCountdownFont = Graphics.FONT_NUMBER_THAI_HOT;
         transDistFont = Graphics.FONT_NUMBER_MILD;
@@ -149,11 +163,11 @@ class RingRenderer {
     }
 
     public function computePillWidthForText(dc as Graphics.Dc, lapText as String) as Number {
-        var baseW = Math.round(72.0f * scale).toNumber();
+        var baseW = Math.round(76.0f * scale).toNumber();
         if (lapText.length() <= 2) {
             return baseW;
         }
-        var tw = dc.getTextWidthInPixels(lapText, Graphics.FONT_MEDIUM);
+        var tw = dc.getTextWidthInPixels(lapText, pillFont);
         var pad = Math.round(26.0f * scale).toNumber();
         var needed = tw + pad;
         return (needed > baseW) ? needed : baseW;
@@ -202,10 +216,10 @@ class RingRenderer {
             [cx - hexSideHalfW, hexMidY]
         ] as Array<Graphics.Point2D>;
 
-        // Bottom oval pill (#FF5500, y=370..408, ~72x38 for 1-2 digits)
-        pillHeight = Math.round(38.0f * scale).toNumber();
+        // Bottom oval pill (#FF5500, y=369..409, ~76x40 for 1-2 digits)
+        pillHeight = Math.round(40.0f * scale).toNumber();
         pillWidth = desiredPillW;
-        pillTop = h - Math.round(8.0f * scale).toNumber() - pillHeight;
+        pillTop = h - Math.round(7.0f * scale).toNumber() - pillHeight;
         pillLeft = cx - (pillWidth / 2);
         pillCenterY = pillTop + (pillHeight / 2);
         pillCornerR = pillHeight / 2;
@@ -271,16 +285,49 @@ class RingRenderer {
 
         // Typography positions
         statusY = Math.round(124.0f * scale).toNumber();
-        statusPillH = Math.round(44.0f * scale).toNumber();
-        metricHeaderY = Math.round(176.0f * scale).toNumber();
-        metricValueY = Math.round(218.0f * scale).toNumber();
-        dividerTopY = Math.round(166.0f * scale).toNumber();
-        dividerBotY = Math.round(252.0f * scale).toNumber();
-        bottomRowY = Math.round(296.0f * scale).toNumber();
+        statusPillH = Math.round(48.0f * scale).toNumber();
+        metricHeaderY = Math.round(175.0f * scale).toNumber();
+        metricValueY = Math.round(220.0f * scale).toNumber();
+        dividerTopY = Math.round(164.0f * scale).toNumber();
+        dividerBotY = Math.round(256.0f * scale).toNumber();
+        bottomRowY = Math.round(298.0f * scale).toNumber();
+
+        // Sunlight-readable scalable vector fonts (with safe bitmap fallbacks)
+        headerFont = loadVectorFont(["RobotoCondensedRegular", "Swiss721Regular"], 24, Graphics.FONT_TINY);
+        statusRegFont = loadVectorFont(["RobotoCondensedRegular", "Swiss721Regular"], 38, Graphics.FONT_LARGE);
+        statusBoldFont = loadVectorFont(["RobotoCondensedBold", "Swiss721Bold"], 38, Graphics.FONT_LARGE);
+        hexRegFont = loadVectorFont(["RobotoCondensedRegular", "Swiss721Regular"], 36, Graphics.FONT_LARGE);
+        hexBoldFont = loadVectorFont(["RobotoCondensedBold", "Swiss721Bold"], 36, Graphics.FONT_LARGE);
+        pillFont = loadVectorFont(["RobotoCondensedBold", "Swiss721Bold"], 36, Graphics.FONT_LARGE);
+        bottomFont = loadVectorFont(["RobotoCondensedBold", "Swiss721Bold"], 38, Graphics.FONT_LARGE);
 
         // Pick largest metric number font where "100.00" fits cleanly inside a column
-        var maxColW = Math.round(142.0f * scale).toNumber();
-        if (dc.getTextWidthInPixels("100.00", Graphics.FONT_NUMBER_MEDIUM) <= maxColW) {
+        var maxColW = Math.round(144.0f * scale).toNumber();
+        var chosenMetric = null as Graphics.FontType?;
+        if (Graphics has :getVectorFont) {
+            try {
+                var vf62 = Graphics.getVectorFont({
+                    :face => ["BionicBold", "RobotoCondensedBold"],
+                    :size => Math.round(62.0f * scale).toNumber()
+                });
+                if (vf62 != null && dc.getTextWidthInPixels("100.00", vf62) <= maxColW) {
+                    chosenMetric = vf62;
+                } else {
+                    var vf58 = Graphics.getVectorFont({
+                        :face => ["BionicBold", "RobotoCondensedBold"],
+                        :size => Math.round(58.0f * scale).toNumber()
+                    });
+                    if (vf58 != null && dc.getTextWidthInPixels("100.00", vf58) <= maxColW) {
+                        chosenMetric = vf58;
+                    }
+                }
+            } catch (e) {
+                chosenMetric = null;
+            }
+        }
+        if (chosenMetric != null) {
+            metricFont = chosenMetric;
+        } else if (dc.getTextWidthInPixels("100.00", Graphics.FONT_NUMBER_MEDIUM) <= maxColW) {
             metricFont = Graphics.FONT_NUMBER_MEDIUM;
         } else {
             metricFont = Graphics.FONT_NUMBER_MILD;
@@ -288,22 +335,91 @@ class RingRenderer {
 
         transCountdownFont = Graphics.FONT_NUMBER_THAI_HOT;
         transDistFont = Graphics.FONT_NUMBER_MILD;
-        transLetterFont = Graphics.FONT_LARGE;
+        transLetterFont = loadVectorFont(["RobotoCondensedBold", "Swiss721Bold"], 64, Graphics.FONT_LARGE);
+
+        isReady = true;
+    }
+
+    private function loadVectorFont(
+        faces as Array<String>,
+        baseSize as Number,
+        fallback as Graphics.FontType
+    ) as Graphics.FontType {
         if (Graphics has :getVectorFont) {
             try {
                 var vf = Graphics.getVectorFont({
-                    :face => ["RobotoCondensedBold", "Swiss721Bold"],
-                    :size => Math.round(64.0f * scale).toNumber()
+                    :face => faces,
+                    :size => Math.round(baseSize.toFloat() * scale).toNumber()
                 });
                 if (vf != null) {
-                    transLetterFont = vf;
+                    return vf;
                 }
             } catch (e) {
-                transLetterFont = Graphics.FONT_LARGE;
+                return fallback;
             }
         }
+        return fallback;
+    }
 
-        isReady = true;
+    //! Draws text centered at (centerX, centerY) using boldFont ONLY for digit runs.
+    private function drawMixedDigitText(
+        dc as Graphics.Dc,
+        centerX as Number,
+        centerY as Number,
+        text as String,
+        regFont as Graphics.FontType,
+        boldFont as Graphics.FontType,
+        color as Number
+    ) as Void {
+        var chars = text.toCharArray();
+        var n = chars.size();
+        if (n == 0) {
+            return;
+        }
+
+        var runs = [] as Array<String>;
+        var runIsDigit = [] as Array<Boolean>;
+        var cur = "";
+        var curDigit = (chars[0] >= '0' && chars[0] <= '9');
+
+        for (var i = 0; i < n; i++) {
+            var ch = chars[i];
+            var isD = (ch >= '0' && ch <= '9');
+            if (isD != curDigit && cur.length() > 0) {
+                runs.add(cur);
+                runIsDigit.add(curDigit);
+                cur = "";
+                curDigit = isD;
+            }
+            cur = cur + ch.toString();
+        }
+        if (cur.length() > 0) {
+            runs.add(cur);
+            runIsDigit.add(curDigit);
+        }
+
+        var totalW = 0;
+        var widths = new Array<Number>[runs.size()];
+        for (var i = 0; i < runs.size(); i++) {
+            var f = runIsDigit[i] ? boldFont : regFont;
+            var w = dc.getTextWidthInPixels(runs[i], f);
+            widths[i] = w;
+            totalW += w;
+        }
+
+        var x = centerX - (totalW / 2);
+        dc.setColor(color, Graphics.COLOR_TRANSPARENT);
+        for (var i = 0; i < runs.size(); i++) {
+            var f = runIsDigit[i] ? boldFont : regFont;
+            dc.drawText(
+                x,
+                centerY,
+                f,
+                runs[i],
+                Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER
+            );
+            x += widths[i];
+        }
     }
 
     private function precomputeContouredInnerTrack(hexBotY as Number, pillTopY as Number) as Void {
@@ -648,26 +764,19 @@ class RingRenderer {
     }
 
     private function drawBadges(dc as Graphics.Dc, topText as String, lapText as String) as Void {
-        // Top hexagon (#005500) + bold white text
+        // Top hexagon (#005500) + white text (digits bold)
         dc.setColor(C_HEX_GREEN, C_BLACK);
         dc.fillPolygon(hexPoints);
+        drawMixedDigitText(dc, cx, hexCenterY, topText, hexRegFont, hexBoldFont, C_WHITE);
+
+        // Bottom oval pill (#FF5500) + larger white bold lap digits
+        dc.setColor(C_ORANGE, C_BLACK);
+        dc.fillRoundedRectangle(pillLeft, pillTop, pillWidth, pillHeight, pillCornerR);
         dc.setColor(C_WHITE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
             cx,
-            hexCenterY,
-            Graphics.FONT_MEDIUM,
-            topText,
-            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
-        );
-
-        // Bottom oval pill (#FF5500) + bold black text
-        dc.setColor(C_ORANGE, C_BLACK);
-        dc.fillRoundedRectangle(pillLeft, pillTop, pillWidth, pillHeight, pillCornerR);
-        dc.setColor(C_BLACK, Graphics.COLOR_TRANSPARENT);
-        dc.drawText(
-            cx,
             pillCenterY,
-            Graphics.FONT_MEDIUM,
+            pillFont,
             lapText,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
         );
@@ -680,10 +789,10 @@ class RingRenderer {
         accentColor as Number
     ) as Void {
         if (isPill) {
-            var textW = dc.getTextWidthInPixels(text, Graphics.FONT_MEDIUM);
-            var padX = Math.round(34.0f * scale).toNumber();
+            var textW = measureMixedDigitWidth(dc, text, statusRegFont, statusBoldFont);
+            var padX = Math.round(36.0f * scale).toNumber();
             var pillW = textW + padX;
-            var maxPillW = Math.round(230.0f * scale).toNumber();
+            var maxPillW = Math.round(240.0f * scale).toNumber();
             if (pillW > maxPillW) {
                 pillW = maxPillW;
             }
@@ -691,24 +800,40 @@ class RingRenderer {
             var py = statusY - (statusPillH / 2);
             dc.setColor(accentColor, C_BLACK);
             dc.fillRoundedRectangle(px, py, pillW, statusPillH, statusPillH / 2);
-            dc.setColor(C_BLACK, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(
-                cx,
-                statusY,
-                Graphics.FONT_MEDIUM,
-                text,
-                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
-            );
+            drawMixedDigitText(dc, cx, statusY, text, statusRegFont, statusBoldFont, C_BLACK);
         } else {
-            dc.setColor(accentColor, Graphics.COLOR_TRANSPARENT);
-            dc.drawText(
-                cx,
-                statusY,
-                Graphics.FONT_MEDIUM,
-                text,
-                Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
-            );
+            drawMixedDigitText(dc, cx, statusY, text, statusRegFont, statusBoldFont, accentColor);
         }
+    }
+
+    private function measureMixedDigitWidth(
+        dc as Graphics.Dc,
+        text as String,
+        regFont as Graphics.FontType,
+        boldFont as Graphics.FontType
+    ) as Number {
+        var chars = text.toCharArray();
+        var n = chars.size();
+        if (n == 0) {
+            return 0;
+        }
+        var totalW = 0;
+        var cur = "";
+        var curDigit = (chars[0] >= '0' && chars[0] <= '9');
+        for (var i = 0; i < n; i++) {
+            var ch = chars[i];
+            var isD = (ch >= '0' && ch <= '9');
+            if (isD != curDigit && cur.length() > 0) {
+                totalW += dc.getTextWidthInPixels(cur, curDigit ? boldFont : regFont);
+                cur = "";
+                curDigit = isD;
+            }
+            cur = cur + ch.toString();
+        }
+        if (cur.length() > 0) {
+            totalW += dc.getTextWidthInPixels(cur, curDigit ? boldFont : regFont);
+        }
+        return totalW;
     }
 
     private function drawMiddleMetrics(
@@ -730,14 +855,14 @@ class RingRenderer {
         dc.drawText(
             leftColX,
             metricHeaderY,
-            Graphics.FONT_XTINY,
+            headerFont,
             "PACE",
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
         );
         dc.drawText(
             rightColX,
             metricHeaderY,
-            Graphics.FONT_XTINY,
+            headerFont,
             "DIST",
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
         );
@@ -769,8 +894,8 @@ class RingRenderer {
         hrColor as Number
     ) as Void {
         var hrText = (hrValue != null && hrValue > 0) ? hrValue.toString() : "--";
-        var hrTextW = dc.getTextWidthInPixels(hrText, Graphics.FONT_MEDIUM);
-        var heartW = Math.round(17.0f * scale).toNumber();
+        var hrTextW = dc.getTextWidthInPixels(hrText, bottomFont);
+        var heartW = Math.round(19.0f * scale).toNumber();
         var heartGap = Math.round(4.0f * scale).toNumber();
         var totalHrW = heartW + heartGap + hrTextW;
 
@@ -781,14 +906,14 @@ class RingRenderer {
             dc.drawText(
                 hrStartX + heartW + heartGap,
                 bottomRowY,
-                Graphics.FONT_MEDIUM,
+                bottomFont,
                 hrText,
                 Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER
             );
             return;
         }
 
-        // Left: signed Time Delta (use FONT_MEDIUM so '+' always renders cleanly)
+        // Left: signed Time Delta (use sans font so '+' always renders cleanly)
         var deltaStr = (deltaSec != null) ? RaceStateEngine.formatTimeDelta(deltaSec) : "--:--";
         var deltaColor = C_WHITE;
         if (deltaSec != null) {
@@ -804,7 +929,7 @@ class RingRenderer {
         dc.drawText(
             deltaX,
             bottomRowY,
-            Graphics.FONT_MEDIUM,
+            bottomFont,
             deltaStr,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
         );
@@ -817,21 +942,21 @@ class RingRenderer {
         dc.drawText(
             hrLeftX + heartW + heartGap,
             bottomRowY,
-            Graphics.FONT_MEDIUM,
+            bottomFont,
             hrText,
             Graphics.TEXT_JUSTIFY_LEFT | Graphics.TEXT_JUSTIFY_VCENTER
         );
     }
 
     private function drawHeartIcon(dc as Graphics.Dc, hcx as Number, hcy as Number, color as Number) as Void {
-        var r = Math.round(5.0f * scale).toNumber();
+        var r = Math.round(6.0f * scale).toNumber();
         if (r < 3) {
             r = 3;
         }
-        var lobeOffsetX = Math.round(4.0f * scale).toNumber();
+        var lobeOffsetX = Math.round(4.5f * scale).toNumber();
         var lobeY = hcy - Math.round(3.0f * scale).toNumber();
-        var botY = hcy + Math.round(8.0f * scale).toNumber();
-        var triHalfW = Math.round(8.5f * scale).toNumber();
+        var botY = hcy + Math.round(9.0f * scale).toNumber();
+        var triHalfW = Math.round(9.5f * scale).toNumber();
 
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(hcx - lobeOffsetX, lobeY, r);

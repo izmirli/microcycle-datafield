@@ -133,6 +133,8 @@ class MicrocycleView extends WatchUi.DataField {
             engine.getCalculatedDistanceKm(),
             engine.getCurrentLapNumber(),
             engine.state,
+            engine.getTotalTransSec(),
+            engine.transCount,
             info.timerState
         );
 

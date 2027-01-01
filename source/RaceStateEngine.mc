@@ -54,6 +54,9 @@ class RaceStateEngine {
     public var state as Number;
     public var activeTransType as Number;
     public var transEndElapsedMs as Number;
+    public var transStartElapsedMs as Number;
+    public var completedTransMs as Number;
+    public var transCount as Number;
     public var activityStartEpoch as Number?;
 
     // Runtime state
@@ -94,6 +97,9 @@ class RaceStateEngine {
         state = STATE_RUNNING;
         activeTransType = TRANS_NONE;
         transEndElapsedMs = 0;
+        transStartElapsedMs = 0;
+        completedTransMs = 0;
+        transCount = 0;
         activityStartEpoch = null;
 
         postLapAlertTicks = 0;
@@ -125,6 +131,9 @@ class RaceStateEngine {
         state = STATE_RUNNING;
         activeTransType = TRANS_NONE;
         transEndElapsedMs = 0;
+        transStartElapsedMs = 0;
+        completedTransMs = 0;
+        transCount = 0;
         activityStartEpoch = null;
 
         postLapAlertTicks = 0;
@@ -503,9 +512,14 @@ class RaceStateEngine {
         // Active transition countdown runs strictly on wall-clock info.elapsedTime
         if (state == STATE_TRANSITION_A || state == STATE_TRANSITION_B) {
             if (rawElapsedMs >= transEndElapsedMs) {
+                var spanMs = transEndElapsedMs - transStartElapsedMs;
+                if (spanMs > 0) {
+                    completedTransMs += spanMs;
+                }
                 state = STATE_RUNNING;
                 activeTransType = TRANS_NONE;
                 transEndElapsedMs = 0;
+                transStartElapsedMs = 0;
                 paceBuffer.reset();
                 pendingAlerts.add(ALERT_TRANS_END);
                 storageDirty = true;
@@ -746,14 +760,49 @@ class RaceStateEngine {
         }
     }
 
+    //! Returns cumulative elapsed active transition time in whole seconds (including any ongoing transition).
+    public function getTotalTransSec() as Number {
+        var totalMs = completedTransMs;
+        var nowMs = lastElapsedTimeMs;
+        if (isInTransition() && nowMs != null) {
+            var curMs = nowMs - transStartElapsedMs;
+            if (curMs > 0) {
+                var maxSpan = transEndElapsedMs - transStartElapsedMs;
+                if (maxSpan > 0 && curMs > maxSpan) {
+                    curMs = maxSpan;
+                }
+                totalMs += curMs;
+            }
+        }
+        return Math.round(totalMs.toFloat() / 1000.0f).toNumber();
+    }
+
     //! Manual Menu2 action: Cancel Active or Pending Transition
     public function manualCancelTransition() as Void {
-        if (state == STATE_TRANSITION_A ||
-            state == STATE_TRANSITION_B ||
-            state == STATE_PENDING_TRANSITION) {
+        if (state == STATE_TRANSITION_A || state == STATE_TRANSITION_B) {
+            var nowMs = lastElapsedTimeMs;
+            if (nowMs != null) {
+                var elapsedInTrans = nowMs - transStartElapsedMs;
+                var maxSpan = transEndElapsedMs - transStartElapsedMs;
+                if (elapsedInTrans > 0) {
+                    if (maxSpan > 0 && elapsedInTrans > maxSpan) {
+                        elapsedInTrans = maxSpan;
+                    }
+                    completedTransMs += elapsedInTrans;
+                }
+            }
             state = STATE_RUNNING;
             activeTransType = TRANS_NONE;
             transEndElapsedMs = 0;
+            transStartElapsedMs = 0;
+            postLapAlertTicks = 0;
+            paceBuffer.reset();
+            storageDirty = true;
+        } else if (state == STATE_PENDING_TRANSITION) {
+            state = STATE_RUNNING;
+            activeTransType = TRANS_NONE;
+            transEndElapsedMs = 0;
+            transStartElapsedMs = 0;
             postLapAlertTicks = 0;
             paceBuffer.reset();
             storageDirty = true;
@@ -771,6 +820,9 @@ class RaceStateEngine {
             "state" => state,
             "activeTransType" => activeTransType,
             "transEndElapsedMs" => transEndElapsedMs,
+            "transStartElapsedMs" => transStartElapsedMs,
+            "completedTransMs" => completedTransMs,
+            "transCount" => transCount,
             "activityStartEpoch" => activityStartEpoch
         } as Dictionary<Application.Storage.KeyType, Application.Storage.ValueType>;
     }
@@ -819,6 +871,15 @@ class RaceStateEngine {
         var tee = dict["transEndElapsedMs"];
         if (tee instanceof Number) { transEndElapsedMs = tee; }
 
+        var tse = dict["transStartElapsedMs"];
+        if (tse instanceof Number) { transStartElapsedMs = tse; }
+
+        var ctm = dict["completedTransMs"];
+        if (ctm instanceof Number) { completedTransMs = ctm; }
+
+        var tc = dict["transCount"];
+        if (tc instanceof Number) { transCount = tc; }
+
         activityStarted = true;
         return true;
     }
@@ -841,7 +902,9 @@ class RaceStateEngine {
         var durationSec = getTransitionDurationSec(transType);
         activeTransType = transType;
         state = (transType == TRANS_B) ? STATE_TRANSITION_B : STATE_TRANSITION_A;
+        transStartElapsedMs = nowElapsedMs;
         transEndElapsedMs = nowElapsedMs + (durationSec * 1000);
+        transCount += 1;
         postLapAlertTicks = 0;
         pendingAlerts.add(ALERT_TRANS_START);
         storageDirty = true;
