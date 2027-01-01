@@ -6,6 +6,8 @@ import Toybox.Math;
 //! progress ring, badges, dashboard typography, transition overlay, pre-start
 //! screen, and transient banners for the 416x416 Epix Pro (Gen 2) 47mm AMOLED.
 class RingRenderer {
+    public static const APP_VERSION = "0.2.0";
+
     // Standardized AMOLED color palette (PRD Section 3.5)
     public static const C_BLACK = 0x000000;
     public static const C_WHITE = 0xFFFFFF;
@@ -15,7 +17,7 @@ class RingRenderer {
     public static const C_ORANGE = 0xFF5500;
     public static const C_CYAN = 0x00FFFF;
     public static const C_LILAC = 0xCC99FF;
-    public static const C_LABEL_GRAY = 0xCCCCCC;
+    public static const C_LABEL_GRAY = 0xAAAAAA;
     public static const C_HR_Z1 = 0xAAAAAA;
     public static const C_HR_Z2 = 0x00AAFF;
     public static const C_HR_Z3 = 0x00FF00;
@@ -79,7 +81,6 @@ class RingRenderer {
     private var dividerBotY as Number;
     private var bottomRowY as Number;
     private var metricFont as Graphics.FontType;
-    private var headerFont as Graphics.FontType;
     private var statusRegFont as Graphics.FontType;
     private var statusBoldFont as Graphics.FontType;
     private var hexRegFont as Graphics.FontType;
@@ -139,7 +140,6 @@ class RingRenderer {
         dividerBotY = 252;
         bottomRowY = 296;
         metricFont = Graphics.FONT_NUMBER_MEDIUM;
-        headerFont = Graphics.FONT_TINY;
         statusRegFont = Graphics.FONT_LARGE;
         statusBoldFont = Graphics.FONT_LARGE;
         hexRegFont = Graphics.FONT_LARGE;
@@ -293,7 +293,6 @@ class RingRenderer {
         bottomRowY = Math.round(298.0f * scale).toNumber();
 
         // Sunlight-readable scalable vector fonts (with safe bitmap fallbacks)
-        headerFont = loadVectorFont(["RobotoCondensedRegular", "Swiss721Regular"], 24, Graphics.FONT_TINY);
         statusRegFont = loadVectorFont(["RobotoCondensedRegular", "Swiss721Regular"], 38, Graphics.FONT_LARGE);
         statusBoldFont = loadVectorFont(["RobotoCondensedBold", "Swiss721Bold"], 38, Graphics.FONT_LARGE);
         hexRegFont = loadVectorFont(["RobotoCondensedRegular", "Swiss721Regular"], 36, Graphics.FONT_LARGE);
@@ -850,19 +849,19 @@ class RingRenderer {
         dc.setColor(C_GRAY_TRACK, C_BLACK);
         dc.drawLine(cx, dividerTopY, cx, dividerBotY);
 
-        // Headers
+        // Headers (unchanged compact XTINY gray)
         dc.setColor(C_LABEL_GRAY, Graphics.COLOR_TRANSPARENT);
         dc.drawText(
             leftColX,
             metricHeaderY,
-            headerFont,
+            Graphics.FONT_XTINY,
             "PACE",
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
         );
         dc.drawText(
             rightColX,
             metricHeaderY,
-            headerFont,
+            Graphics.FONT_XTINY,
             "DIST",
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER
         );
@@ -895,7 +894,7 @@ class RingRenderer {
     ) as Void {
         var hrText = (hrValue != null && hrValue > 0) ? hrValue.toString() : "--";
         var hrTextW = dc.getTextWidthInPixels(hrText, bottomFont);
-        var heartW = Math.round(19.0f * scale).toNumber();
+        var heartW = Math.round(17.0f * scale).toNumber();
         var heartGap = Math.round(4.0f * scale).toNumber();
         var totalHrW = heartW + heartGap + hrTextW;
 
@@ -949,14 +948,14 @@ class RingRenderer {
     }
 
     private function drawHeartIcon(dc as Graphics.Dc, hcx as Number, hcy as Number, color as Number) as Void {
-        var r = Math.round(6.0f * scale).toNumber();
+        var r = Math.round(5.0f * scale).toNumber();
         if (r < 3) {
             r = 3;
         }
-        var lobeOffsetX = Math.round(4.5f * scale).toNumber();
+        var lobeOffsetX = Math.round(4.0f * scale).toNumber();
         var lobeY = hcy - Math.round(3.0f * scale).toNumber();
-        var botY = hcy + Math.round(9.0f * scale).toNumber();
-        var triHalfW = Math.round(9.5f * scale).toNumber();
+        var botY = hcy + Math.round(8.0f * scale).toNumber();
+        var triHalfW = Math.round(8.5f * scale).toNumber();
 
         dc.setColor(color, Graphics.COLOR_TRANSPARENT);
         dc.fillCircle(hcx - lobeOffsetX, lobeY, r);
@@ -1072,6 +1071,10 @@ class RingRenderer {
 
         dc.setColor(C_ORANGE, Graphics.COLOR_TRANSPARENT);
         dc.drawText(cx, Math.round(320.0f * scale).toNumber(), Graphics.FONT_SMALL, line5,
+            Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
+
+        dc.setColor(C_LABEL_GRAY, Graphics.COLOR_TRANSPARENT);
+        dc.drawText(cx, Math.round(358.0f * scale).toNumber(), Graphics.FONT_XTINY, "v" + APP_VERSION,
             Graphics.TEXT_JUSTIFY_CENTER | Graphics.TEXT_JUSTIFY_VCENTER);
     }
 

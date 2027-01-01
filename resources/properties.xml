@@ -16,7 +16,7 @@
 
     <!-- 3. Pacing & Guardrails -->
     <property id="EnableTimeDelta" type="boolean">true</property>
-    <property id="TargetFinishTime" type="string">5:40</property>
+    <property id="TargetFinishTime" type="string">5:28</property>
     <property id="MaxEffortPaceSecPerKm" type="number">365</property>
 
     <!-- 4. Fail-Safe & Alert Tuning -->
